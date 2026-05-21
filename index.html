@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elya Activate T0 - Diagnostics & Maturité IA</title>
+    
+    <!-- Tailwind CSS pour un design moderne, épuré et ultra-responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pour le graphique Radar dynamique -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons pour des visuels professionnels et épurés -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#1A365D',  // Bleu Nuit Corporate
+                            royal: '#2B6CB0', // Bleu Roi Actif
+                            light: '#F7FAFC', // Fond ultra-clair
+                            warning: '#DD6B20', // Orange ambré alertes
+                            accent: '#3182CE'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animation pour l'alerte clignotante ISO 42001 */
+        @keyframes custom-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.01); }
+        }
+        .pulse-alert {
+            animation: custom-pulse 1.8s infinite ease-in-out;
+        }
+        /* Custom scrollbar pour garder l'aspect épuré */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Style pour les sliders customisés */
+        input[type="range"]::-webkit-slider-thumb {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+    <!-- Bandeau d'alerte critique ISO 42001 (Masqué par défaut) -->
+    <div id="iso-gold-rule-alert" class="hidden pulse-alert bg-red-600 text-white px-4 py-3.5 shadow-lg relative z-50 border-b border-red-700 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+                <span class="flex p-2 rounded-lg bg-red-800 text-white animate-bounce">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                </span>
+                <p class="font-medium text-sm md:text-base">
+                    <strong class="font-extrabold">🚨 RÈGLE D'OR ISO 42001 :</strong> Standardisation insuffisante (Q-51 &le; 2). Risque d'automatisation du chaos. <span class="underline decoration-wavy">REPORTER</span> le déploiement technique de l'IA sur ce périmètre.
+                </p>
+            </div>
+            <div class="px-3 py-1 bg-red-800 text-xs font-bold uppercase rounded tracking-wider border border-red-400">
+                Bloquant Règlementaire
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="bg-brand-dark text-white border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-brand-royal to-sky-400 p-2.5 rounded-xl shadow-inner">
+                    <i data-lucide="activity" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight">Elya Activate T0</h1>
+                    <p class="text-xs text-slate-300">SaaS de Management de l'IA & Conformité ISO/IEC 42001 — Carbon Conseil</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Boutons de présélection de démonstration rapide -->
+                <div class="inline-flex rounded-lg shadow-sm bg-slate-800 p-0.5 border border-slate-700">
+                    <button onclick="applyPreset('critique')" class="px-2.5 py-1 text-[10px] font-bold text-red-400 hover:text-red-300 rounded-md hover:bg-slate-700/50 transition-all">Scénario Risque</button>
+                    <button onclick="applyPreset('moyen')" class="px-2.5 py-1 text-[10px] font-bold text-amber-400 hover:text-amber-300 rounded-md hover:bg-slate-700/50 transition-all">Médian</button>
+                    <button onclick="applyPreset('iso')" class="px-2.5 py-1 text-[10px] font-bold text-emerald-400 hover:text-emerald-300 rounded-md hover:bg-slate-700/50 transition-all">Conforme ISO</button>
+                </div>
+                <button onclick="resetToDefaults()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-650 text-slate-200 hover:text-white text-xs font-semibold rounded-lg border border-slate-600 transition-all">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset
+                </button>
+                <button onclick="openReportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-royal hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition-all shadow-sm">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    Générer le Rapport d'Audit
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Onglets -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn py-4 px-1 border-b-2 font-semibold text-sm flex items-center gap-2.5 whitespace-nowrap transition-all duration-150 border-brand-royal text-brand-royal">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    1. Simulateur de Saisie T0 (Intégral)
+                </button>
+                <button onclick="switchTab('analysis')" id="tab-btn-analysis" class="tab-btn py-4 px-1 border-b-2 font-semibold text-sm flex items-center gap-2.5 whitespace-nowrap transition-all duration-150 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    2. Graphique & Analyse de Maturité
+                </button>
+                <button onclick="switchTab('roadmap')" id="tab-btn-roadmap" class="tab-btn py-4 px-1 border-b-2 font-semibold text-sm flex items-center gap-2.5 whitespace-nowrap transition-all duration-150 border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300">
+                    <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                    3. Plan d'Action Opérationnel (90j)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 overflow-y-auto">
+
+        <!-- ================= ONGLET 1 : SIMULATEUR DE SAISIE INTERACTIF ================= -->
+        <section id="tab-content-simulator" class="tab-pane space-y-8">
+            
+            <!-- Carte explicative introductive -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/85 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="p-3 bg-blue-50 text-brand-royal rounded-xl shrink-0">
+                        <i data-lucide="help-circle" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Diagnostic Initial T0 — Elya Activate</h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Version consolidée avec l'alignement **ISO/IEC 42001** pour les Grands Comptes. Ce simulateur permet de pré-renseigner les notes de vos diagnostics terrain pour générer la restitution client.
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-500 flex items-center gap-2 max-w-xs shrink-0">
+                    <i data-lucide="clock" class="w-4 h-4 text-brand-royal shrink-0"></i>
+                    <span><strong>Durée de complétion terrain :</strong> 10 min par collaborateur en moyenne.</span>
+                </div>
+            </div>
+
+            <!-- SECTION PROFIL RESPONDANT (Section 1) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="p-1.5 bg-slate-200 text-slate-700 rounded-lg">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-bold text-slate-900">Section 1 – Profil du répondant</h3>
+                            <p class="text-xs text-slate-500">Informations de contextualisation du diagnostic</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">Anonymisable</span>
+                </div>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Nom & Prénom (Optionnel)</label>
+                        <input type="text" id="prof-name" value="François Miyeli" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Fonction exacte</label>
+                        <input type="text" id="prof-job" value="Directeur de la Transformation" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Service / Équipe</label>
+                        <input type="text" id="prof-dept" value="Direction de l'Innovation" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Ancienneté dans l'entreprise</label>
+                        <select id="prof-seniority" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm font-semibold text-slate-800">
+                            <option value="Moins de 1 an">Moins de 1 an</option>
+                            <option value="1 à 3 ans">1 à 3 ans</option>
+                            <option value="3 à 5 ans">3 à 5 ans</option>
+                            <option value="Plus de 5 ans" selected>Plus de 5 ans</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Utilisation d'outils d'IA</label>
+                        <select id="prof-ia-use" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm font-semibold text-slate-800">
+                            <option value="Oui, régulièrement" selected>Oui, régulièrement</option>
+                            <option value="Oui, parfois">Oui, parfois</option>
+                            <option value="Rarement">Rarement</option>
+                            <option value="Non">Non</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENEUR DES AXES DU FORMULAIRE ET DES ACCORDEONS -->
+            <div class="space-y-6">
+
+                <!-- AXE 1 : RADAR RH (Accordion) -->
+                <div class="bg-white rounded-2xl border border-slate-250 shadow-sm overflow-hidden transition-all">
+                    <button onclick="toggleAccordion('acc-rh')" class="w-full bg-gradient-to-r from-slate-550 to-slate-50 hover:from-slate-100 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between text-left gap-4 border-b border-slate-200 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base md:text-lg">Section 2 – Ressources Humaines (Radar RH)</h3>
+                                <p class="text-xs text-slate-500">Ouverture culturelle, Compétences, Accompagnement, Champions et Confiance des équipes</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 self-end md:self-center">
+                            <span class="text-xs font-bold text-slate-400">Score de l'Axe:</span>
+                            <span id="header-score-rh" class="text-sm font-black px-2.5 py-1 rounded bg-indigo-150 text-indigo-800 border border-indigo-250">0.00/5</span>
+                            <i id="icon-acc-rh" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transform transition-transform duration-200"></i>
+                        </div>
+                    </button>
+                    <div id="acc-rh" class="divide-y divide-slate-150 transition-all duration-300">
+                        <!-- Généré par JavaScript -->
+                    </div>
+                </div>
+
+                <!-- AXE 2 : RADAR TECHNIQUE & SECURITE (Accordion) -->
+                <div class="bg-white rounded-2xl border border-slate-250 shadow-sm overflow-hidden transition-all">
+                    <button onclick="toggleAccordion('acc-tech')" class="w-full bg-gradient-to-r from-slate-550 to-slate-50 hover:from-slate-100 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between text-left gap-4 border-b border-slate-200 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base md:text-lg">Section 3 – Technique & Sécurité (Radar Technique)</h3>
+                                <p class="text-xs text-slate-500">Gouvernance, Certitudes ISO 42001, Accessibilité pro, Maturité de la donnée et Support IT</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 self-end md:self-center">
+                            <span class="text-xs font-bold text-slate-400">Score de l'Axe:</span>
+                            <span id="header-score-tech" class="text-sm font-black px-2.5 py-1 rounded bg-emerald-150 text-emerald-800 border border-emerald-250">0.00/5</span>
+                            <i id="icon-acc-tech" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transform transition-transform duration-200"></i>
+                        </div>
+                    </button>
+                    <div id="acc-tech" class="divide-y divide-slate-150 transition-all duration-300">
+                        <!-- Généré par JavaScript -->
+                    </div>
+                </div>
+
+                <!-- AXE 3 : RADAR ORGANISATIONNEL (Accordion) -->
+                <div class="bg-white rounded-2xl border border-slate-250 shadow-sm overflow-hidden transition-all">
+                    <button onclick="toggleAccordion('acc-org')" class="w-full bg-gradient-to-r from-slate-550 to-slate-50 hover:from-slate-100 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between text-left gap-4 border-b border-slate-200 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span class="p-2 bg-amber-100 text-amber-700 rounded-xl">
+                                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base md:text-lg">Section 4 – Organisationnel (Radar Organisationnel)</h3>
+                                <p class="text-xs text-slate-500">Standardisation, Rituels managériaux, Gains de temps, HITL et Agilité face au pivot</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 self-end md:self-center">
+                            <span class="text-xs font-bold text-slate-400">Score de l'Axe:</span>
+                            <span id="header-score-org" class="text-sm font-black px-2.5 py-1 rounded bg-amber-150 text-amber-850 border border-amber-250">0.00/5</span>
+                            <i id="icon-acc-org" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transform transition-transform duration-200"></i>
+                        </div>
+                    </button>
+                    <div id="acc-org" class="divide-y divide-slate-150 transition-all duration-300">
+                        <!-- Généré par JavaScript -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SECTION 5 : QUESTIONS OUVERTES -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="p-1.5 bg-sky-100 text-sky-700 rounded-lg">
+                            <i data-lucide="message-square" class="w-5 h-5"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-bold text-slate-900">Section 5 – Questions Ouvertes (Avis Qualitatifs)</h3>
+                            <p class="text-xs text-slate-500">Retours d'expérience qualitatifs pour alimenter le rapport de restitution</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Principal bénéfice attendu ou déjà constaté de l’IA :</label>
+                            <textarea id="open-q1" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm text-slate-800">Gain de productivité sur la rédaction de synthèses, accélération de la recherche documentaire et force de proposition pour les remue-méninges (brainstormings).</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Principal risque ou dérive à éviter absolument :</label>
+                            <textarea id="open-q2" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm text-slate-800">Saisie sauvage de données propriétaires sur des plateformes externes sans isolation contractuelle (Shadow AI).</textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Besoins pour se sentir plus en confiance et efficace :</label>
+                            <textarea id="open-q3" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-royal focus:outline-none text-sm text-slate-800">Une formation claire, une bibliothèque de cas d'usage validés et des directives explicites de la DSI sur l'utilisation des solutions.</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================= ONGLET 2 : GRAPHIVES & ANALYSE DE MATURITÉ ================= -->
+        <section id="tab-content-analysis" class="tab-pane hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Colonne Gauche : Le Radar -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between min-h-[580px]">
+                    <div>
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                                    <i data-lucide="radar" class="text-brand-royal w-5 h-5"></i>
+                                    Cartographie T0 de Maturité IA
+                                </h3>
+                                <p class="text-xs text-slate-400">Calculs consolidés sur les 15 axes du référentiel Elya Activate</p>
+                            </div>
+                            
+                            <!-- Toggle d'Axes (3 vs 15) -->
+                            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                                <button onclick="setChartType('synth')" id="btn-chart-synth" class="px-3 py-1 text-xs font-bold rounded-md bg-white text-brand-dark shadow-sm transition-all">
+                                    Synthétique (3 Axes)
+                                </button>
+                                <button onclick="setChartType('det')" id="btn-chart-det" class="px-3 py-1 text-xs font-bold rounded-md text-slate-500 hover:text-slate-800 transition-all">
+                                    Détaillé (15 Axes)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative flex justify-center items-center w-full max-w-[500px] h-[380px] mx-auto py-2">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    
+                    <div class="border-t border-slate-100 pt-4 mt-4 flex justify-between items-center text-xs text-slate-400">
+                        <span class="flex items-center gap-1"><i data-lucide="shield" class="w-3.5 h-3.5 text-brand-royal"></i> Certifié ISO/IEC 42001 Standard alignment</span>
+                        <span>Mise à jour en direct</span>
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Le Tableau réglementaire -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2 mb-2">
+                            <i data-lucide="award" class="text-brand-royal w-5 h-5"></i>
+                            Diagnostic Réglementaire
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-6">Évaluation synthétique basée sur les exigences strictes de gouvernance des systèmes d'IA.</p>
+                        
+                        <div class="space-y-4">
+                            <!-- Axe 1 Card -->
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col gap-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-slate-500 uppercase">Axe 1 : Ressources Humaines</span>
+                                    <span id="badge-score-rh" class="text-sm font-black px-2.5 py-1 rounded bg-slate-200 text-slate-850">0.00</span>
+                                </div>
+                                <div id="status-text-rh" class="text-sm font-semibold text-slate-800 mt-1">Calcul...</div>
+                                <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                                    <div id="progress-rh" class="h-full bg-brand-royal transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Axe 2 Card -->
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col gap-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-slate-500 uppercase">Axe 2 : Technique & Sécurité</span>
+                                    <span id="badge-score-tech" class="text-sm font-black px-2.5 py-1 rounded bg-slate-200 text-slate-850">0.00</span>
+                                </div>
+                                <div id="status-text-tech" class="text-sm font-semibold text-slate-800 mt-1">Calcul...</div>
+                                <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                                    <div id="progress-tech" class="h-full bg-brand-royal transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Axe 3 Card -->
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col gap-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-slate-500 uppercase">Axe 3 : Organisationnel</span>
+                                    <span id="badge-score-org" class="text-sm font-black px-2.5 py-1 rounded bg-slate-200 text-slate-850">0.00</span>
+                                </div>
+                                <div id="status-text-org" class="text-sm font-semibold text-slate-800 mt-1">Calcul...</div>
+                                <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                                    <div id="progress-org" class="h-full bg-brand-royal transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Note d'explication sur la note inversée -->
+                    <div class="bg-blue-50/70 border border-blue-200 p-5 rounded-2xl text-xs text-slate-600 space-y-3">
+                        <div class="font-bold text-brand-dark flex items-center gap-1.5 text-sm">
+                            <i data-lucide="info" class="w-4.5 h-4.5 text-brand-royal"></i>
+                            Règle d'inversion algébrique active
+                        </div>
+                        <p class="leading-relaxed">
+                            Afin d'assurer l'exactitude des calculs, les questions mesurant une exposition aux risques (<strong>Q-26</strong> peur d'erreur, <strong>Q-33</strong> saisie de données sensibles, et <strong>Q-40</strong> usage d'outils perso) font l'objet d'une inversion automatique :
+                        </p>
+                        <div class="bg-white/80 p-2.5 rounded-lg border border-blue-100 font-mono text-[10px] text-brand-dark text-center">
+                            Note Réelle = 6 - Note Saisie
+                        </div>
+                        <p class="leading-relaxed">
+                            Ainsi, déclarer 5/5 sur le terrain pour de la saisie sauvage se traduira par un niveau réglementaire de 1/5 dans votre radar de gouvernance.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= ONGLET 3 : PLAN D'ACTION (90 JOURS) ================= -->
+        <section id="tab-content-roadmap" class="tab-pane hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="text-brand-royal w-5 h-5"></i>
+                        Feuille de Route Tactique & Audit Flash Elya (90 Jours)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">Pilotez le statut des grands chantiers réglementaires post-diagnostic.</p>
+                </div>
+                <!-- Mini Stats du Plan -->
+                <div class="flex gap-4 self-stretch md:self-auto justify-between border-t md:border-t-0 pt-3 md:pt-0">
+                    <div class="text-center px-4">
+                        <span class="block text-2xl font-black text-slate-700" id="stat-todo">0</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Non démarré</span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200 self-center"></div>
+                    <div class="text-center px-4">
+                        <span class="block text-2xl font-black text-amber-600" id="stat-progress">0</span>
+                        <span class="text-[10px] font-bold text-amber-500 uppercase">En cours</span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200 self-center"></div>
+                    <div class="text-center px-4">
+                        <span class="block text-2xl font-black text-emerald-600" id="stat-done">0</span>
+                        <span class="text-[10px] font-bold text-emerald-500 uppercase">Validé</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tableau Responsif -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-4 font-bold text-slate-700 text-xs uppercase tracking-wider">Horizon</th>
+                                <th scope="col" class="px-6 py-4 font-bold text-slate-700 text-xs uppercase tracking-wider">Chantier & Actions clés</th>
+                                <th scope="col" class="px-6 py-4 font-bold text-slate-700 text-xs uppercase tracking-wider">Responsable</th>
+                                <th scope="col" class="px-6 py-4 font-bold text-slate-700 text-xs uppercase tracking-wider">KPI de Validation</th>
+                                <th scope="col" class="px-6 py-4 font-bold text-slate-700 text-xs uppercase tracking-wider text-center">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roadmap-table-body" class="divide-y divide-slate-150">
+                            <!-- Les lignes du tableau seront injectées par JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal d'Exportation et d'Édition du Rapport d'Audit -->
+    <div id="report-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-all duration-300">
+        <div class="bg-white w-full max-w-5xl rounded-2xl shadow-xl flex flex-col overflow-hidden max-h-[92vh]">
+            <div class="bg-brand-dark p-5 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-brand-royal p-1.5 rounded-lg">
+                        <i data-lucide="file-text" class="w-5.5 h-5.5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Édition & Exportation du Rapport d'Audit</h3>
+                        <p class="text-xs text-slate-300">Carbon Conseil — Elya Activate T0 Audit Deliverable</p>
+                    </div>
+                </div>
+                <button onclick="closeReportModal()" class="text-slate-300 hover:text-white focus:outline-none">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto space-y-4 bg-slate-100 flex-1">
+                <!-- Zone de prévisualisation du document -->
+                <div class="bg-white p-8 rounded-xl shadow-inner border border-slate-250 max-w-4xl mx-auto" id="report-preview-area">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </div>
+            
+            <div class="bg-white px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <div class="text-xs text-slate-500 font-medium">
+                    Prêt pour livraison client Carbon Conseil. Sélectionnez votre format d'exportation cible :
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button onclick="exportToWord()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-850 hover:bg-slate-900 text-white rounded-lg text-xs font-bold transition-all shadow-sm">
+                        <i data-lucide="file-edit" class="w-4 h-4 text-sky-400"></i>
+                        Exporter Word (.doc)
+                    </button>
+                    <button onclick="exportToPDF()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-royal hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4 text-teal-300"></i>
+                        Générer PDF / Imprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>&copy; 2026 Elya Activate. Tous droits réservés. Standard de Management de l'IA.</span>
+            <div class="flex gap-4 font-medium">
+                <a href="#" class="hover:text-brand-royal transition-colors">Documentation ISO 42001</a>
+                <span>&bull;</span>
+                <a href="#" class="hover:text-brand-royal transition-colors">Support Client</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script JavaScript Applicatif -->
+    <script>
+        // --- BASE DE DONNÉES LOCALE INTEGRALE ---
+        const ALL_QUESTIONS = [
+            // AXE 1 : RH (Ressources Humaines)
+            { id: "q6", code: "Q-6", axis: "rh", group: "culture", label: "Ouverture culturelle — Métier", desc: "Comment percevez-vous l’IA dans l'exercice de votre métier ?", val: 3.5, legend: "1 = Une menace pour mon poste, 5 = Un copilote utile au quotidien" },
+            { id: "q7", code: "Q-7", axis: "rh", group: "culture", label: "Ouverture culturelle — Échange", desc: "Votre équipe parle-t-elle spontanément d’IA ou de nouveaux outils numériques au travail ?", val: 3.0, legend: "1 = Jamais, 5 = Très souvent" },
+            { id: "q8", code: "Q-8", axis: "rh", group: "culture", label: "Ouverture culturelle — Hiérarchie", desc: "Les initiatives et usages de l’IA sont-ils encouragés par votre hiérarchie directe ?", val: 4.0, legend: "1 = Pas du tout, 5 = Totalement" },
+            { id: "q9", code: "Q-9", axis: "rh", group: "culture", label: "Ouverture culturelle — Intégration", desc: "Êtes-vous à l’aise avec l’idée d’intégrer l’IA dans vos tâches quotidiennes ?", val: 3.8, legend: "1 = Pas du tout à l'aise, 5 = Tout à fait à l'aise" },
+            { id: "q10", code: "Q-10", axis: "rh", group: "culture", label: "Ouverture culturelle — Qualité", desc: "Avez-vous le sentiment que l’IA peut améliorer la qualité de votre travail sans le dégrader ?", val: 3.7, legend: "1 = Pas du tout, 5 = Absolument" },
+
+            { id: "q11", code: "Q-11", axis: "rh", group: "competence", label: "Compétence — Outil concret", desc: "Estimez-vous savoir utiliser concrètement un outil d’IA adapté à votre activité ?", val: 2.8, legend: "1 = Pas du tout, 5 = Parfaitement maîtrisé" },
+            { id: "q12", code: "Q-12", axis: "rh", group: "competence", label: "Compétence — Prompting", desc: "Savez-vous formuler un prompt (une invite de commande) structuré et précis ?", val: 2.5, legend: "1 = Pas du tout, 5 = Parfaitement" },
+            { id: "q13", code: "Q-13", axis: "rh", group: "competence", label: "Compétence — Esprit critique", desc: "Savez-vous évaluer de manière critique si une réponse produite par l’IA est fiable et exacte ?", val: 3.2, legend: "1 = Non, je lui fais confiance aveuglément, 5 = Oui, je valide systématiquement" },
+            { id: "q14", code: "Q-14", axis: "rh", group: "competence", label: "Compétence — Post-correction", desc: "Avez-vous déjà dû corriger, reformuler ou enrichir une production brute issue d’une IA ?", val: 3.9, legend: "1 = Jamais, 5 = Systématiquement" },
+
+            { id: "q17", code: "Q-17", axis: "rh", group: "change", label: "Accompagnement — Proximité", desc: "Avez-vous accès à un accompagnement humain de proximité pour faire évoluer vos usages ?", val: 2.2, legend: "1 = Aucun accompagnement, 5 = Un accompagnement très présent" },
+            { id: "q18", code: "Q-18", axis: "rh", group: "change", label: "Accompagnement — Support", desc: "Existe-t-il un support interne ou une communauté pour répondre à vos questions sur l’IA ?", val: 3.0, legend: "1 = Rien du tout, 5 = Un dispositif d'aide clair et réactif" },
+            { id: "q19", code: "Q-19", axis: "rh", group: "change", label: "Accompagnement — Direction", desc: "Les changements d'organisation liés à l'arrivée de l'IA sont-ils clairement expliqués par la direction ?", val: 2.8, legend: "1 = Pas du tout, 5 = Parfaitement limpide" },
+            { id: "q20", code: "Q-20", axis: "rh", group: "change", label: "Accompagnement — Formation", desc: "Si vous avez reçu une formation formelle dédiée à l'IA, vous a-t-elle aidé concrètement ?", val: 3.5, legend: "1 = Pas du tout, 5 = Énormément" },
+
+            { id: "q22", code: "Q-22", axis: "rh", group: "champions", label: "Champions — Référents", desc: "Savez-vous précisément vers qui vous tourner en interne en cas de blocage avec un outil d'IA ?", val: 3.5, legend: "1 = Personne, 5 = Un référent clairement identifié" },
+            { id: "q23", code: "Q-23", axis: "rh", group: "champions", label: "Champions — Prescripteurs", desc: "Avez-vous identifié des collègues qui font office de moteurs ou de prescripteurs sur le sujet ?", val: 3.8, legend: "1 = Aucun, 5 = Plusieurs collègues très actifs" },
+
+            { id: "q25", code: "Q-25", axis: "rh", group: "confiance", label: "Confiance — Tests libres", desc: "Vous sentez-vous pleinement en confiance et encouragé(e) pour tester de nouveaux usages de l’IA ?", val: 4.0, legend: "1 = Pas du tout, 5 = Totalement" },
+            { id: "q26", code: "Q-26", axis: "rh", group: "confiance", label: "Confiance — Peur d'erreur", desc: "Avez-vous peur de commettre une erreur lourde (sécurité, dérive) en utilisant l’IA ?", val: 2.5, legend: "1 = Pas du tout, 5 = Énormément (Attention : Note inversée)", isInverse: true },
+            { id: "q27", code: "Q-27", axis: "rh", group: "confiance", label: "Confiance — Droit à l'erreur", desc: "Pensez-vous que le droit à l’erreur est toléré by le management lors de vos essais ?", val: 3.8, legend: "1 = Pas du tout, 5 = Totalement toléré" },
+            { id: "q28", code: "Q-28", axis: "rh", group: "confiance", label: "Confiance — Cadre clair", desc: "Le cadre d’usage actuel de l'entreprise est-il assez clair pour vous rassurer au quotidien ?", val: 3.0, legend: "1 = Totalement flou, 5 = Très clair et rassurant" },
+            { id: "q29", code: "Q-29", axis: "rh", group: "confiance", label: "Confiance — Gouvernance", desc: "Faites-vous confiance à la gouvernance de l’organisation pour encadrer sainement les usages IA ?", val: 3.5, legend: "1 = Aucune confiance, 5 = Confiance absolue" },
+
+            // AXE 2 : TECHNIQUE & SECURITE (Radar Technique)
+            { id: "q31", code: "Q-31", axis: "tech", group: "securite", label: "Sécurité — Autorisations", desc: "Les outils d’IA que vous utilisez dans votre entreprise sont-ils officiellement autorisés ?", val: 3.2, legend: "1 = Non (Shadow AI/Tolérance tacite), 5 = Oui, validés officiellement par la DSI" },
+            { id: "q33", code: "Q-33", axis: "tech", group: "securite", label: "Sécurité — Saisie sensible", desc: "Des données sensibles (clients, RH, financières) peuvent-elles être saisies dans vos outils ?", val: 4.2, legend: "1 = Jamais / Strictement interdit techniquement, 5 = Très souvent / Aucun blocage (Attention : Note inversée)", isInverse: true },
+            { id: "q36", code: "Q-36", axis: "tech", group: "securite", label: "Sécurité — Clauses d'outils", desc: "Avez-vous la certitude que les clauses contractuelles de vos outils d'IA garantissent la confidentialité ?", val: 2.0, legend: "1 = Aucune certitude (Risque élevé), 5 = Certitude absolue (Validé contractuellement)" },
+            { id: "q37", code: "Q-37", axis: "tech", group: "securite", label: "Sécurité — Protocole d'alerte", desc: "En cas de dérive technique majeure (erreur, hallucination), existe-t-il un protocole d'alerte ?", val: 2.5, legend: "1 = Aucun protocole (On subit), 5 = Procédure contractuelle et technique claire" },
+
+            { id: "q38", code: "Q-38", axis: "tech", group: "accessibilite", label: "Accessibilité — Version Pro", desc: "Disposez-vous d’outils d’IA version professionnelle (sécurisée, payante) pour votre métier ?", val: 3.0, legend: "1 = Aucun outil pro fourni, 5 = Des outils pro accessibles à tous" },
+            { id: "q39", code: "Q-39", axis: "tech", group: "accessibilite", label: "Accessibilité — Adéquation", desc: "Les outils d’IA officiellement fournis par l'entreprise répondent-ils à vos besoins métiers ?", val: 3.5, legend: "1 = Pas du tout, 5 = Parfaitement" },
+            { id: "q40", code: "Q-40", axis: "tech", group: "accessibilite", label: "Accessibilité — Usage perso", desc: "Utilisez-vous parfois des outils d’IA publics ou personnels faute d’alternative officielle ?", val: 3.8, legend: "1 = Jamais, 5 = Très régulièrement (Attention : Note inversée)", isInverse: true },
+
+            { id: "q41", code: "Q-41", axis: "tech", group: "donnees", label: "Données — Centralisation", desc: "Les documents et connaissances utiles à votre activité sont-ils correctement centralisés ?", val: 3.1, legend: "1 = Éparpillés partout, 5 = Parfaitement centralisés" },
+            { id: "q42", code: "Q-42", axis: "tech", group: "donnees", label: "Données — Structuration", desc: "Vos contenus de travail sont-ils assez structurés (formats, mots-clés) pour être lus par une IA ?", val: 2.5, legend: "1 = Pas du tout, 5 = Totalement prêts" },
+            { id: "q43", code: "Q-43", axis: "tech", group: "donnees", label: "Données — Recherche rapide", desc: "L’information utile à vos missions quotidiennes est-elle facile et rapide à retrouver ?", val: 3.0, legend: "1 = Très difficile, 5 = Immédiate" },
+            { id: "q44", code: "Q-44", axis: "tech", group: "donnees", label: "Données — Prêt RAG", desc: "Vos bases de données internes sont-elles prêtes pour des usages de recherche intelligente (de type RAG) ?", val: 2.2, legend: "1 = Pas du tout, 5 = Totalement prêtes / Déjà en place" },
+
+            { id: "q45", code: "Q-45", axis: "tech", group: "apis", label: "APIs — Connecteurs", desc: "Vos outils d’IA actuels sont-ils connectés et synchronisés avec les autres logiciels ?", val: 2.0, legend: "1 = Pas du tout (Outils isolés), 5 = Totalement intégrés" },
+            { id: "q46", code: "Q-46", axis: "tech", group: "apis", label: "APIs — Flux automatiques", desc: "Les données circulent-elles entre vos différents outils de façon automatique et fluide ?", val: 1.8, legend: "1 = Tout est manuel, 5 = Totalement fluide et automatisé" },
+
+            { id: "q47", code: "Q-47", axis: "tech", group: "support", label: "Support — Proactivité IT", desc: "Le support informatique (IT) vous accompagne-t-il activement dans vos usages de l'IA ?", val: 2.5, legend: "1 = Aucun support IA, 5 = Un accompagnement IT expert" },
+            { id: "q48", code: "Q-48", axis: "tech", group: "support", label: "Support — Authentification", desc: "L’accès technique et l'authentification aux outils d’IA de l'entreprise sont-ils simples ?", val: 3.8, legend: "1 = Très complexe, 5 = Un clic / Très simple" },
+            { id: "q49", code: "Q-49", axis: "tech", group: "support", label: "Support — Progression", desc: "Le support technique vous aide-t-il réellement à progresser et à corriger les bugs d'usage ?", val: 2.5, legend: "1 = Pas du tout, 5 = Parfaitement" },
+
+            // AXE 3 : ORGANISATIONNEL (Radar Organisationnel)
+            { id: "q51", code: "Q-51", axis: "org", group: "process", label: "Processus — Formalisation", desc: "Les processus critiques de votre service sont-ils formalisés et écrits (wikis, fiches) ? (Seuil critique)", val: 3.5, legend: "1 = Rien n'est écrit, 5 = Tout est documenté au millimètre" },
+            { id: "q52", code: "Q-52", axis: "org", group: "process", label: "Processus — Application terrain", desc: "Les processus officiels sont-ils réellement suivis de la même manière dans la pratique ?", val: 3.2, legend: "1 = Jamais (Chacun à sa guise), 5 = Strictement appliqués" },
+            { id: "q53", code: "Q-53", axis: "org", group: "process", label: "Processus — Automatisation", desc: "Les tâches de votre quotidien sont-elles assez claires et répétitives pour être automatisées par une IA ?", val: 4.0, legend: "1 = Pas du tout (Artisanal/Fluctuant), 5 = Parfaitement automatisables" },
+
+            { id: "q54", code: "Q-54", axis: "org", group: "rituels", label: "Rituels — Présence IA", desc: "L'encadrement / votre management parle-t-il régulièrement de l’IA lors des réunions d'équipe ?", val: 2.5, legend: "1 = Jamais, 5 = À chaque rituel d'équipe" },
+            { id: "q55", code: "Q-55", axis: "org", group: "rituels", label: "Rituels — Suivi terrain", desc: "Vos managers suivent-ils l’adoption concrète et l'intégration des outils d’IA sur le terrain ?", val: 2.8, legend: "1 = Pas du tout, 5 = Suivi très rigoureux" },
+            { id: "q56", code: "Q-56", axis: "org", group: "rituels", label: "Rituels — Réunions dédiées", desc: "Existe-t-il des réunions ou des rituels de pilotage spécifiquement dédiés à la performance de l’IA ?", val: 1.8, legend: "1 = Aucun, 5 = Des rituels dédiés en place" },
+
+            { id: "q57", code: "Q-57", axis: "org", group: "roi", label: "ROI — Gain de temps", desc: "Les gains de temps réels ou perçus liés à l’utilisation de l’IA sont-ils mesurés dans votre service ?", val: 1.5, legend: "1 = Pas du tout, 5 = Mesurés précisément" },
+            { id: "q58", code: "Q-58", axis: "org", group: "roi", label: "ROI — Bénéfices qualitatifs", desc: "Les bénéfices qualitatifs (satisfaction, réduction des erreurs) de l’IA sont-ils suivis par des indicateurs ?", val: 2.0, legend: "1 = Aucun suivi, 5 = Indicateurs clés (KPIs) en place" },
+            { id: "q59", code: "Q-59", axis: "org", group: "roi", label: "ROI — Partage valeur", desc: "Disposez-vous d’un tableau de bord partagé mettant en évidence la valeur humaine ou économique ?", val: 1.5, legend: "1 = Aucun visuel, 5 = Tableau de bord disponible et suivi" },
+
+            { id: "q60", code: "Q-60", axis: "org", group: "hitl", label: "HITL — Relecture", desc: "Les livrables, textes ou codes générés par l’IA sont-ils relus de manière systématique ?", val: 4.2, legend: "1 = Jamais, 5 = Systématiquement relus" },
+            { id: "q61", code: "Q-61", axis: "org", group: "hitl", label: "HITL — Obligation validation", desc: "Les étapes de validation humaine sont-elles obligatoires avant l'envoi d'un rendu 'aidé' ?", val: 3.8, legend: "1 = Optionnel, 5 = Jalon bloquant obligatoire" },
+            { id: "q62", code: "Q-62", axis: "org", group: "hitl", label: "HITL — Écrit formalisé", desc: "Les règles et standards de contrôle des productions issues d'IA sont-ils formalisés par écrit ?", val: 2.8, legend: "1 = Non, informels, 5 = Oui, consignés par écrit" },
+
+            { id: "q63", code: "Q-63", axis: "org", group: "agilite", label: "Agilité — Vitesse tests", desc: "L’organisation est-elle capable de tester très rapidement de nouveaux usages de l’IA sur le terrain ?", val: 3.5, legend: "1 = Très lourde/Lente, 5 = Ultra-agile et réactive" },
+            { id: "q64", code: "Q-64", axis: "org", group: "agilite", label: "Agilité — Lancement pilote", desc: "Les projets pilotes ou tests d’outils d'IA sont-ils simples et fluides à lancer en interne ?", val: 3.0, legend: "1 = Parcours du combattant, 5 = Simple et rapide" },
+            { id: "q65", code: "Q-65", axis: "org", group: "agilite", label: "Agilité — Apprentissage", desc: "L’organisation sait-elle tirer les enseignements de ses essais (succès comme échecs d'outils) ?", val: 2.8, legend: "1 = Aucun retour d'expérience, 5 = Apprentissage continu partagé" },
+            { id: "q66", code: "Q-66", axis: "org", group: "agilite", label: "Agilité — Pivot sécurisé", desc: "L’entreprise sait-elle réorienter rapidement ses priorités IA sans perdre le contrôle ?", val: 3.2, legend: "1 = Perte de contrôle immédiate, 5 = Pivot rapide et parfaitement maîtrisé" }
+        ];
+
+        // --- STRUCTURE DES 15 SOUS-AXES CONSOLIDÉS ---
+        const SUB_AXES = {
+            culture: { label: "Ouverture culturelle", mainAxis: "rh", questions: ["q6", "q7", "q8", "q9", "q10"] },
+            competence: { label: "Niveau de compétence", mainAxis: "rh", questions: ["q11", "q12", "q13", "q14"] },
+            change: { label: "Accompagnement / Change", mainAxis: "rh", questions: ["q17", "q18", "q19", "q20"] },
+            champions: { label: "Réseau de champions", mainAxis: "rh", questions: ["q22", "q23"] },
+            confiance: { label: "Indice de confiance", mainAxis: "rh", questions: ["q25", "q26", "q27", "q28", "q29"] },
+            
+            securite: { label: "Gouvernance & Sécurité", mainAxis: "tech", questions: ["q31", "q33", "q36", "q37"] },
+            accessibilite: { label: "Accessibilité outils pro", mainAxis: "tech", questions: ["q38", "q39", "q40"] },
+            donnees: { label: "Maturité de la donnée", mainAxis: "tech", questions: ["q41", "q42", "q43", "q44"] },
+            apis: { label: "Intégrations APIs", mainAxis: "tech", questions: ["q45", "q46"] },
+            support: { label: "Support IT & Tech", mainAxis: "tech", questions: ["q47", "q48", "q49"] },
+
+            process: { label: "Standardisation process", mainAxis: "org", questions: ["q51", "q52", "q53"] },
+            rituels: { label: "Rituels management", mainAxis: "org", questions: ["q54", "q55", "q56"] },
+            roi: { label: "Mesure ROI & KPIs", mainAxis: "org", questions: ["q57", "q58", "q59"] },
+            hitl: { label: "Human-in-the-loop", mainAxis: "org", questions: ["q60", "q61", "q62"] },
+            agilite: { label: "Agilité org", mainAxis: "org", questions: ["q63", "q64", "q65", "q66"] }
+        };
+
+        // --- CHANTIERS DE LA FEUILLE DE ROUTE ---
+        const ROADMAP_ACTIONS = [
+            { id: "act1", horizon: "0-30j", task: "Sécurisation immédiate des usages", resp: "Sponsor + DSI", kpi: "Accès aux LLM publics non étanches bloqués, Toolbox officielle publiée.", status: "En cours" },
+            { id: "act2", horizon: "30-45j", task: "Montée en compétences initiales", resp: "Direction RH", kpi: "T0-T1 Gamification validés, taux de participation > 80%.", status: "En cours" },
+            { id: "act3", horizon: "45-60j", task: "Standardisation des processus cibles", resp: "Responsables Métiers", kpi: "100% des workflows documentés par écrit (Seuil ISO 42001).", status: "Non démarré" },
+            { id: "act4", horizon: "45-60j", task: "Formalisation du contrôle humain", resp: "Métiers + Conformité", kpi: "Procédure \"Human-in-the-loop\" obligatoire intégrée aux fiches de poste.", status: "Non démarré" },
+            { id: "act5", horizon: "60-70j", task: "Déploiement des indicateurs de valeur", resp: "Sponsor + Managers", kpi: "Formulaire in-app actif, heure économisées déclarées suivies.", status: "Non démarré" },
+            { id: "act6", horizon: "70-90j", task: "Ancrage de la Gouvernance IA", resp: "CODIR", kpi: "Première revue de direction formalisée selon les clauses 4-10 ISO 42001.", status: "Non démarré" }
+        ];
+
+        // Clone de travail mutable pour l'application
+        let indicators = JSON.parse(JSON.stringify(ALL_QUESTIONS));
+        let roadmap = JSON.parse(JSON.stringify(ROADMAP_ACTIONS));
+        
+        // États Accordéon des sections (Toutes ouvertes de base pour une saisie complète)
+        let accordionStates = {
+            'acc-rh': true,
+            'acc-tech': true,
+            'acc-org': true
+        };
+
+        // Graphique principal
+        let radarChartInstance = null;
+        let activeChartType = 'synth'; // 'synth' (3 Axes) ou 'det' (15 Axes)
+
+        // --- CYCLES DE VIE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            buildSimulatorForm();
+            buildRoadmapTable();
+            updateScoresAndUI();
+            initRadarChart();
+            updateRoadmapStats();
+        });
+
+        // --- ACCORDÉONS SÉCURISÉS ---
+        function toggleAccordion(id) {
+            const panel = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            accordionStates[id] = !accordionStates[id];
+            
+            if (accordionStates[id]) {
+                panel.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                panel.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // --- COMMUTATION DES ONGLETS DE L'APPLICATION ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-brand-royal', 'text-brand-royal');
+                btn.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-800', 'hover:border-slate-300');
+            });
+
+            document.getElementById(`tab-content-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.add('border-brand-royal', 'text-brand-royal');
+            activeBtn.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-800', 'hover:border-slate-300');
+
+            // Force recalcul et redessin du graphique radar lors du passage sur l'onglet de synthèse
+            if (tabId === 'analysis') {
+                setTimeout(() => {
+                    if (radarChartInstance) {
+                        radarChartInstance.destroy();
+                    }
+                    initRadarChart();
+                }, 150);
+            }
+        }
+
+        // --- CONFIGURER ET CRÉER LE FORMULAIRE DE SAISIE CONSOLIDÉ ---
+        function buildSimulatorForm() {
+            const containerRh = document.getElementById('acc-rh');
+            const containerTech = document.getElementById('acc-tech');
+            const containerOrg = document.getElementById('acc-org');
+
+            containerRh.innerHTML = '';
+            containerTech.innerHTML = '';
+            containerOrg.innerHTML = '';
+
+            // Regrouper les questions par sous-axes pour l'injection
+            for (const [subId, subAxis] of Object.entries(SUB_AXES)) {
+                let subHTML = `
+                    <div class="p-6 bg-white border-b border-slate-100">
+                        <div class="flex items-center justify-between mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100 font-semibold">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-brand-royal"></span>
+                                <h4 class="font-extrabold text-sm md:text-base text-brand-dark">${subAxis.label}</h4>
+                            </div>
+                            <span id="subscore-badge-${subId}" class="text-xs font-black bg-slate-200 text-slate-700 px-2.5 py-1 rounded">Moyenne : 0.00</span>
+                        </div>
+                        <div class="space-y-5">
+                `;
+
+                // Trouver et ajouter les questions liées à ce sous-axe
+                subAxis.questions.forEach(qId => {
+                    const q = indicators.find(item => item.id === qId);
+                    if (!q) return;
+
+                    const isCrit = (q.id === 'q51');
+                    
+                    subHTML += `
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-2 border-b border-dashed border-slate-100 last:border-0">
+                            <!-- Label & Description -->
+                            <div class="md:w-3/5 space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[10px] font-extrabold text-brand-royal bg-blue-50 px-2 py-0.5 rounded border border-blue-150">
+                                        ${q.code}
+                                    </span>
+                                    <h5 class="font-semibold text-slate-800 text-xs md:text-sm">${q.label}</h5>
+                                    ${isCrit ? '<span class="text-[10px] font-black uppercase bg-red-100 text-red-700 px-2 py-0.5 rounded border border-red-200 animate-pulse tracking-wider">CRITIQUE ISO 42001</span>' : ''}
+                                    <span id="prio-alert-${q.id}" class="hidden text-[10px] font-extrabold uppercase bg-amber-50 text-brand-warning px-2 py-0.5 rounded border border-amber-250 tracking-wider">
+                                        ⚠️ Chantier Prioritaire
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-400 font-normal">${q.desc}</p>
+                            </div>
+
+                            <!-- Curseur & Input -->
+                            <div class="md:w-2/5 flex items-center justify-end gap-4">
+                                <div class="flex-1 max-w-[200px] flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400">1</span>
+                                    <input 
+                                        type="range" 
+                                        id="slider-${q.id}" 
+                                        min="1" 
+                                        max="5" 
+                                        step="0.1" 
+                                        value="${q.val}"
+                                        class="w-full h-1.5 bg-slate-250 rounded-lg appearance-none cursor-pointer accent-brand-royal"
+                                        oninput="handleValueChange('${q.id}', this.value, 'slider')"
+                                    >
+                                    <span class="text-[10px] text-slate-400">5</span>
+                                </div>
+                                <div class="relative w-16">
+                                    <input 
+                                        type="number" 
+                                        id="num-${q.id}" 
+                                        min="1" 
+                                        max="5" 
+                                        step="0.1" 
+                                        value="${q.val}"
+                                        class="w-full text-center py-1 border border-slate-200 rounded-lg font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-royal focus:border-transparent text-xs bg-slate-50"
+                                        oninput="handleValueChange('${q.id}', this.value, 'num')"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                subHTML += `
+                        </div>
+                    </div>
+                `;
+
+                if (subAxis.mainAxis === 'rh') {
+                    containerRh.insertAdjacentHTML('beforeend', subHTML);
+                } else if (subAxis.mainAxis === 'tech') {
+                    containerTech.insertAdjacentHTML('beforeend', subHTML);
+                } else if (subAxis.mainAxis === 'org') {
+                    containerOrg.insertAdjacentHTML('beforeend', subHTML);
+                }
+            }
+        }
+
+        // --- SYNCHRONISATION DES SLIDERS ET VALEURS DE SAISIE ---
+        function handleValueChange(id, value, source) {
+            let val = parseFloat(value);
+            if (isNaN(val)) return;
+            if (val < 1) val = 1;
+            if (val > 5) val = 5;
+
+            val = Math.round(val * 10) / 10;
+
+            const target = indicators.find(q => q.id === id);
+            if (target) {
+                target.val = val;
+            }
+
+            if (source === 'slider') {
+                const inputNum = document.getElementById(`num-${id}`);
+                if (inputNum) inputNum.value = val.toFixed(1);
+            } else {
+                const inputSlider = document.getElementById(`slider-${id}`);
+                if (inputSlider) inputSlider.value = val;
+            }
+
+            // Recalculer les moyennes et mettre à jour l'interface
+            updateScoresAndUI();
+            updateRadarChartData();
+        }
+
+        // --- ALGORITHMES DE CALCUL DE MATURITÉ ET SCORES CONSOLIDÉS ---
+        function updateScoresAndUI() {
+            let subscores = {};
+            let isQ51Critical = false;
+
+            // 1. Calcul des 15 sous-scores
+            for (const [subId, subAxis] of Object.entries(SUB_AXES)) {
+                let sum = 0;
+                let count = 0;
+
+                subAxis.questions.forEach(qId => {
+                    const q = indicators.find(item => item.id === qId);
+                    if (!q) return;
+
+                    // Alerte de chantier prioritaire par question (si note brute <= 2)
+                    const badgeAlert = document.getElementById(`prio-alert-${q.id}`);
+                    if (badgeAlert) {
+                        if (q.val <= 2) badgeAlert.classList.remove('hidden');
+                        else badgeAlert.classList.add('hidden');
+                    }
+
+                    // Calcul de la note d'impact réel (gestion de l'inversion de note)
+                    let scoreImpact = q.val;
+                    if (q.isInverse) {
+                        scoreImpact = 6 - q.val; // Note inversée
+                    }
+
+                    sum += scoreImpact;
+                    count++;
+
+                    // Contrôle d'or ISO 42001 critique sur la Q-51
+                    if (q.id === "q51" && q.val <= 2) {
+                        isQ51Critical = true;
+                    }
+                });
+
+                const subAvg = count > 0 ? (sum / count) : 0;
+                subscores[subId] = subAvg;
+
+                // Afficher le sous-score dans l'accordéon
+                const subBadge = document.getElementById(`subscore-badge-${subId}`);
+                if (subBadge) {
+                    subBadge.textContent = `Score : ${subAvg.toFixed(2)}/5`;
+                    subBadge.className = "text-[10px] font-black px-2 py-0.5 rounded transition-all ";
+                    if (subAvg <= 2) subBadge.className += "bg-red-100 text-red-800 border border-red-200";
+                    else if (subAvg <= 3.5) subBadge.className += "bg-amber-100 text-amber-800 border border-amber-200";
+                    else subBadge.className += "bg-emerald-100 text-emerald-800 border border-emerald-200";
+                }
+            }
+
+            // 2. Calcul des scores pour les 3 Axes Principaux (moyenne de leurs sous-axes respectifs)
+            const rhAxes = ['culture', 'competence', 'change', 'champions', 'confiance'];
+            const techAxes = ['securite', 'accessibilite', 'donnees', 'apis', 'support'];
+            const orgAxes = ['process', 'rituels', 'roi', 'hitl', 'agilite'];
+
+            const rhAvg = rhAxes.reduce((acc, sub) => acc + subscores[sub], 0) / rhAxes.length;
+            const techAvg = techAxes.reduce((acc, sub) => acc + subscores[sub], 0) / techAxes.length;
+            const orgAvg = orgAxes.reduce((acc, sub) => acc + subscores[sub], 0) / orgAxes.length;
+
+            window.currentScores = {
+                rh: rhAvg,
+                tech: techAvg,
+                org: orgAvg,
+                sub: subscores
+            };
+
+            // 3. Mettre à jour l'affichage des scores consolidés dans les en-têtes d'accordéon
+            document.getElementById('header-score-rh').textContent = `${rhAvg.toFixed(2)}/5`;
+            document.getElementById('header-score-tech').textContent = `${techAvg.toFixed(2)}/5`;
+            document.getElementById('header-score-org').textContent = `${orgAvg.toFixed(2)}/5`;
+
+            // 4. Mettre à jour le bandeau d'alerte critique ISO 42001
+            const alertBandeau = document.getElementById('iso-gold-rule-alert');
+            if (isQ51Critical) alertBandeau.classList.remove('hidden');
+            else alertBandeau.classList.add('hidden');
+
+            // 5. Rafraîchir les widgets de l'onglet 2 d'Analyse
+            updateAnalysisWidgets();
+        }
+
+        // --- RENDRE LE GRAPH COMPACT & LES CARTES ANALYTIQUES ---
+        function updateAnalysisWidgets() {
+            if (!window.currentScores) return;
+
+            const mainAxes = [
+                { id: 'rh', score: window.currentScores.rh },
+                { id: 'tech', score: window.currentScores.tech },
+                { id: 'org', score: window.currentScores.org }
+            ];
+
+            mainAxes.forEach(axe => {
+                const badge = document.getElementById(`badge-score-${axe.id}`);
+                const textStatus = document.getElementById(`status-text-${axe.id}`);
+                const progressBar = document.getElementById(`progress-${axe.id}`);
+
+                if (badge) {
+                    badge.textContent = axe.score.toFixed(2);
+                    badge.className = "text-sm font-black px-2.5 py-1 rounded transition-colors duration-200 ";
+                    if (axe.score <= 2) {
+                        badge.className += "bg-red-100 text-red-800 border border-red-200";
+                    } else if (axe.score <= 3.5) {
+                        badge.className += "bg-amber-100 text-amber-800 border border-amber-200";
+                    } else {
+                        badge.className += "bg-emerald-100 text-emerald-800 border border-emerald-200";
+                    }
+                }
+
+                if (textStatus) {
+                    if (axe.score <= 2) {
+                        textStatus.innerHTML = `<span class="text-red-600 font-bold">⚠️ Émergent / Non maîtrisé (Risque Critique)</span>`;
+                    } else if (axe.score <= 3.5) {
+                        textStatus.innerHTML = `<span class="text-amber-600 font-bold">🛡️ Partiellement Structuré (Cadre Intermédiaire)</span>`;
+                    } else {
+                        textStatus.innerHTML = `<span class="text-emerald-600 font-bold">💎 Robustesse Industrialisée (Esprit ISO 42001)</span>`;
+                    }
+                }
+
+                if (progressBar) {
+                    const pct = ((axe.score - 1) / 4) * 100; // Recalculer l'échelle linéaire de 1 à 5
+                    progressBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+                    progressBar.className = "h-full transition-all duration-300 ";
+                    if (axe.score <= 2) progressBar.className += "bg-red-500";
+                    else if (axe.score <= 3.5) progressBar.className += "bg-amber-500";
+                    else progressBar.className += "bg-emerald-500";
+                }
+            });
+        }
+
+        // --- GESTION DES PRESETS DE DEMONSTRATION RAPIDE ---
+        function applyPreset(presetType) {
+            indicators.forEach(q => {
+                // Saisies par défaut pour les presets de démonstration commerciale
+                if (presetType === 'critique') {
+                    // Tous les usages au plus bas et mauvaise gouvernance
+                    if (q.id === 'q33' || q.id === 'q40' || q.id === 'q26') {
+                        q.val = 4.8; // Risques élevés
+                    } else {
+                        q.val = 1.5; // Maturité faible
+                    }
+                } else if (presetType === 'moyen') {
+                    q.val = 3.0; // Niveau intermédiaire
+                } else if (presetType === 'iso') {
+                    if (q.id === 'q33' || q.id === 'q40' || q.id === 'q26') {
+                        q.val = 1.2; // Risques au plus bas
+                    } else {
+                        q.val = 4.5; // Très haute maturité
+                    }
+                }
+            });
+
+            // Re-remplir les éléments
+            buildSimulatorForm();
+            updateScoresAndUI();
+            updateRadarChartData();
+        }
+
+        // --- INITIALISATION DU GRAPHIQUE RADAR ---
+        function initRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            let dataLabels = [];
+            let datasetValues = [];
+
+            if (activeChartType === 'synth') {
+                dataLabels = [
+                    'Maturité Ressources Humaines',
+                    'Maturité Technique & Sécurité',
+                    'Maturité Organisationnelle'
+                ];
+                datasetValues = [
+                    window.currentScores.rh,
+                    window.currentScores.tech,
+                    window.currentScores.org
+                ];
+            } else {
+                // Vue détaillée des 15 sous-axes réglementaires
+                dataLabels = Object.values(SUB_AXES).map(s => s.label);
+                datasetValues = Object.keys(SUB_AXES).map(key => window.currentScores.sub[key]);
+            }
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: dataLabels,
+                    datasets: [{
+                        label: 'Indice de Maturité Elya Activate',
+                        data: datasetValues,
+                        backgroundColor: 'rgba(43, 108, 176, 0.15)',
+                        borderColor: '#2B6CB0',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#1A365D',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#2B6CB0',
+                        pointRadius: activeChartType === 'synth' ? 6 : 4,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 1,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                showLabelBackdrop: false,
+                                font: { weight: 'bold', size: 9 }
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: activeChartType === 'synth' ? 11 : 9,
+                                    weight: 'bold'
+                                },
+                                color: '#1A365D'
+                            },
+                            grid: { color: '#E2E8F0' },
+                            angleLines: { color: '#CBD5E1' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: { font: { weight: 'bold' }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- CHANGER LA GRANULARITÉ DU GRAPHIQUE RADAR ---
+        function setChartType(type) {
+            activeChartType = type;
+            const btnSynth = document.getElementById('btn-chart-synth');
+            const btnDet = document.getElementById('btn-chart-det');
+
+            if (type === 'synth') {
+                btnSynth.className = "px-3 py-1 text-xs font-bold rounded-md bg-white text-brand-dark shadow-sm transition-all";
+                btnDet.className = "px-3 py-1 text-xs font-bold rounded-md text-slate-500 hover:text-slate-800 transition-all";
+            } else {
+                btnDet.className = "px-3 py-1 text-xs font-bold rounded-md bg-white text-brand-dark shadow-sm transition-all";
+                btnSynth.className = "px-3 py-1 text-xs font-bold rounded-md text-slate-500 hover:text-slate-800 transition-all";
+            }
+
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+            initRadarChart();
+        }
+
+        // --- MAJ GRAPH ---
+        function updateRadarChartData() {
+            if (!radarChartInstance) return;
+            
+            let datasetValues = [];
+            if (activeChartType === 'synth') {
+                datasetValues = [
+                    window.currentScores.rh,
+                    window.currentScores.tech,
+                    window.currentScores.org
+                ];
+            } else {
+                datasetValues = Object.keys(SUB_AXES).map(key => window.currentScores.sub[key]);
+            }
+
+            radarChartInstance.data.datasets[0].data = datasetValues;
+            radarChartInstance.update();
+        }
+
+        // --- CONSTRUIRE LE TABLEAU DE BORD DE L'ONGLET 3 (PLAN D'ACTION) ---
+        function buildRoadmapTable() {
+            const tableBody = document.getElementById('roadmap-table-body');
+            tableBody.innerHTML = '';
+
+            roadmap.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors duration-150";
+                
+                let selectOptions = '';
+                ['Non démarré', 'En cours', 'Validé'].forEach(st => {
+                    const selected = (item.status === st) ? 'selected' : '';
+                    selectOptions += `<option value="${st}" ${selected}>${st}</option>`;
+                });
+
+                let horizonBadgeStyle = "bg-slate-100 text-slate-700";
+                if (item.horizon.includes('0-30')) {
+                    horizonBadgeStyle = "bg-red-50 text-red-700 border border-red-200";
+                } else if (item.horizon.includes('45') || item.horizon.includes('30')) {
+                    horizonBadgeStyle = "bg-amber-50 text-amber-700 border border-amber-200";
+                } else {
+                    horizonBadgeStyle = "bg-emerald-50 text-emerald-700 border border-emerald-200";
+                }
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${horizonBadgeStyle}">
+                            <i data-lucide="timer" class="w-3.5 h-3.5 mr-1"></i>
+                            ${item.horizon}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-bold text-slate-900 text-sm md:text-base">${item.task}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Étape d'audit flash</div>
+                    </td>
+                    <td class="px-6 py-4 text-slate-600 font-medium whitespace-nowrap">
+                        <div class="flex items-center gap-1.5 text-xs md:text-sm">
+                            <i data-lucide="user-check" class="w-4 h-4 text-slate-400"></i>
+                            ${item.resp}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-xs md:text-sm text-slate-600 font-normal max-w-xs md:max-w-md">
+                        <span class="font-semibold text-slate-800 block mb-0.5">KPI Cible :</span>
+                        ${item.kpi}
+                    </td>
+                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                        <select 
+                            onchange="updateActionStatus('${item.id}', this.value)" 
+                            class="status-select font-bold text-xs rounded-lg px-2.5 py-2 border bg-white shadow-sm focus:ring-2 focus:ring-brand-royal focus:outline-none cursor-pointer transition-all duration-150"
+                        >
+                            ${selectOptions}
+                        </select>
+                    </td>
+                `;
+
+                tableBody.appendChild(tr);
+                applySelectStyle(tr.querySelector('select'), item.status);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateActionStatus(id, newStatus) {
+            const action = roadmap.find(item => item.id === id);
+            if (action) {
+                action.status = newStatus;
+            }
+            buildRoadmapTable();
+            updateRoadmapStats();
+        }
+
+        function applySelectStyle(selectElement, status) {
+            if (!selectElement) return;
+            selectElement.className = "status-select font-bold text-xs rounded-lg px-2.5 py-2 border shadow-sm focus:ring-2 focus:ring-brand-royal focus:outline-none cursor-pointer transition-all duration-150 ";
+
+            if (status === 'Non démarré') {
+                selectElement.className += "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+            } else if (status === 'En cours') {
+                selectElement.className += "bg-amber-100 text-amber-700 border-amber-300 hover:bg-amber-200";
+            } else if (status === 'Validé') {
+                selectElement.className += "bg-emerald-100 text-emerald-700 border-emerald-300 hover:bg-emerald-200";
+            }
+        }
+
+        function updateRoadmapStats() {
+            let countTodo = 0, countProgress = 0, countDone = 0;
+
+            roadmap.forEach(item => {
+                if (item.status === 'Non démarré') countTodo++;
+                else if (item.status === 'En cours') countProgress++;
+                else if (item.status === 'Validé') countDone++;
+            });
+
+            document.getElementById('stat-todo').textContent = countTodo;
+            document.getElementById('stat-progress').textContent = countProgress;
+            document.getElementById('stat-done').textContent = countDone;
+        }
+
+        // --- GENERATION DYNAMIQUE DU RAPPORT D'AUDIT EN HTML ---
+        function generateReportHTML() {
+            const name = document.getElementById('prof-name').value || 'Non renseigné';
+            const job = document.getElementById('prof-job').value || 'Non renseigné';
+            const dept = document.getElementById('prof-dept').value || 'Non renseigné';
+            const seniority = document.getElementById('prof-seniority').value;
+            const iaUse = document.getElementById('prof-ia-use').value;
+
+            // Détection de l'alerte critique ISO
+            const isCrit = indicators.find(q => q.id === "q51").val <= 2;
+            const criticalAlertBlock = isCrit ? `
+                <div style="background-color: #FEF2F2; border-left: 5px solid #EF4444; padding: 16px; margin-bottom: 24px; border-radius: 8px;">
+                    <h3 style="color: #991B1B; font-weight: bold; margin-top: 0; margin-bottom: 6px; font-size: 14px;">🚨 ALERTE CRITIQUE : Bloquant Réglementaire ISO/IEC 42001</h3>
+                    <p style="color: #7F1D1D; margin: 0; font-size: 12.5px; line-height: 1.5;">
+                        La standardisation des processus métiers (Q-51) est évaluée à un niveau insuffisant (&le; 2). Risque important d'automatisation du chaos. Il est impératif de <strong>REPORTER</strong> le déploiement technique de l'IA sur ce périmètre tant que les processus ne sont pas formalisés par écrit.
+                    </p>
+                </div>
+            ` : '';
+
+            // Scores des Axes
+            const rhVal = window.currentScores.rh.toFixed(2);
+            const techVal = window.currentScores.tech.toFixed(2);
+            const orgVal = window.currentScores.org.toFixed(2);
+
+            const getStatusLabel = (score) => {
+                if (score <= 2) return '<span style="color: #DC2626; font-weight: bold;">Émergent / Non maîtrisé (Risque Critique)</span>';
+                if (score <= 3.5) return '<span style="color: #D97706; font-weight: bold;">Partiellement Structuré (Intermédiaire)</span>';
+                return '<span style="color: #059669; font-weight: bold;">Robustesse Industrialisée (ISO 42001)</span>';
+            };
+
+            // Lignes des 15 sous-axes
+            let subAxesRows = '';
+            for (const [subId, subAxis] of Object.entries(SUB_AXES)) {
+                const score = window.currentScores.sub[subId].toFixed(2);
+                let status = '';
+                if (score <= 2) status = '<span style="color: #EF4444; font-weight: bold;">Critique</span>';
+                else if (score <= 3.5) status = '<span style="color: #F59E0B; font-weight: bold;">Intermédiaire</span>';
+                else status = '<span style="color: #10B981; font-weight: bold;">Robuste</span>';
+
+                subAxesRows += `
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-size: 12px;"><strong>${subAxis.label}</strong></td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-size: 11px; text-transform: uppercase; color: #475569;">${subAxis.mainAxis === 'rh' ? 'Ressources Humaines' : (subAxis.mainAxis === 'tech' ? 'Technique & Sécurité' : 'Organisationnel')}</td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-weight: bold; text-align: center; font-size: 12px; color: #1E3A8A;">${score}/5</td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; text-align: center; font-size: 11px;">${status}</td>
+                    </tr>
+                `;
+            }
+
+            // Lignes du Plan d'action
+            let roadmapRows = '';
+            roadmap.forEach(item => {
+                let statusBadge = '';
+                if (item.status === 'Validé') statusBadge = '<span style="color: #10B981; font-weight: bold;">Validé</span>';
+                else if (item.status === 'En cours') statusBadge = '<span style="color: #F59E0B; font-weight: bold;">En cours</span>';
+                else statusBadge = '<span style="color: #64748B; font-weight: bold;">Non démarré</span>';
+
+                roadmapRows += `
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold; background-color: #F8FAFC;">${item.horizon}</td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-size: 12px;"><strong>${item.task}</strong></td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-size: 11px; color: #1E3A8A;">${item.resp}</td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; font-size: 11px; color: #475569;">${item.kpi}</td>
+                        <td style="padding: 10px; border: 1px solid #CBD5E1; text-align: center; font-size: 11px;">${statusBadge}</td>
+                    </tr>
+                `;
+            });
+
+            return `
+                <div style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B; line-height: 1.6;">
+                    
+                    <!-- En-tête -->
+                    <div style="border-bottom: 3px solid #1A365D; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <h1 style="color: #1A365D; margin: 0 0 6px 0; font-size: 24px; font-weight: 800; letter-tight: -0.025em;">RAPPORT DE DIAGNOSTIC DE MATURITÉ IA</h1>
+                            <p style="margin: 0; font-size: 12px; color: #475569; font-weight: bold; text-transform: uppercase; tracking: 0.05em;">Carbon Conseil &bull; Elya Activate T0 Audit</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 12px; color: #64748B; display: block;">Date d'édition : ${new Date().toLocaleDateString('fr-FR')}</span>
+                            <span style="font-size: 11px; font-weight: bold; color: #2B6CB0;">Réf : EA-T0-42001</span>
+                        </div>
+                    </div>
+
+                    <!-- Fiche de synthèse de l'audité -->
+                    <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; padding: 16px; border-radius: 12px; margin-bottom: 25px;">
+                        <h4 style="color: #1A365D; margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; font-weight: bold; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px;">1. Informations de cadrage terrain</h4>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                            <tr>
+                                <td style="width: 33%; padding: 6px 0;"><strong>Auditeur principal :</strong> François Miyeli</td>
+                                <td style="width: 33%; padding: 6px 0;"><strong>Répondant :</strong> ${escapeHTML(name)}</td>
+                                <td style="width: 33%; padding: 6px 0;"><strong>Fonction :</strong> ${escapeHTML(job)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0;"><strong>Service d'affectation :</strong> ${escapeHTML(dept)}</td>
+                                <td style="padding: 6px 0;"><strong>Ancienneté :</strong> ${seniority}</td>
+                                <td style="padding: 6px 0;"><strong>Fréquence d'usage IA :</strong> ${iaUse}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    ${criticalAlertBlock}
+
+                    <!-- Section Synthèse des 3 Axes Majeurs -->
+                    <div style="margin-bottom: 30px;">
+                        <h4 style="color: #1A365D; margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; font-weight: bold; border-bottom: 2px solid #CBD5E1; padding-bottom: 6px;">2. Résultats Synthétiques (Moyennes des Axes)</h4>
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid #CBD5E1;">
+                            <thead>
+                                <tr style="background-color: #F1F5F9; color: #1A365D;">
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 12px; font-weight: bold;">Axe Général d'Audit</th>
+                                    <th style="padding: 10px; text-align: center; border: 1px solid #CBD5E1; font-size: 12px; font-weight: bold; width: 140px;">Score (/5)</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 12px; font-weight: bold;">Statut de Maturité Réglementaire</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: bold;">Axe 1 &bull; Ressources Humaines & Adoption</td>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800; font-size: 13px; color: #1A365D; background-color: #F8FAFC;">${rhVal} / 5</td>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; font-size: 12px;">${getStatusLabel(window.currentScores.rh)}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: bold;">Axe 2 &bull; Technique, Données & Sécurité</td>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800; font-size: 13px; color: #1A365D; background-color: #F8FAFC;">${techVal} / 5</td>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; font-size: 12px;">${getStatusLabel(window.currentScores.tech)}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; font-size: 12px; font-weight: bold;">Axe 3 &bull; Gouvernance & Processus Métiers</td>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; text-align: center; font-weight: 800; font-size: 13px; color: #1A365D; background-color: #F8FAFC;">${orgVal} / 5</td>
+                                    <td style="padding: 12px 10px; border: 1px solid #CBD5E1; font-size: 12px;">${getStatusLabel(window.currentScores.org)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Cartographie Fine des 15 Sous-Axes (ISO/IEC 42001 Spirit) -->
+                    <div style="margin-bottom: 30px;">
+                        <h4 style="color: #1A365D; margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; font-weight: bold; border-bottom: 2px solid #CBD5E1; padding-bottom: 6px;">3. Cartographie Fine (Granularité ISO 42001)</h4>
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid #CBD5E1;">
+                            <thead>
+                                <tr style="background-color: #F1F5F9; color: #1A365D;">
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold;">Dimension d'Analyse</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold; width: 180px;">Catégorie d'Audit</th>
+                                    <th style="padding: 10px; text-align: center; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold; width: 80px;">Moyenne</th>
+                                    <th style="padding: 10px; text-align: center; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold; width: 110px;">Évaluation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${subAxesRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Section Plan d'Action à 90 jours -->
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #1A365D; margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; font-weight: bold; border-bottom: 2px solid #CBD5E1; padding-bottom: 6px;">4. Feuille de Route d'Accompagnement Alignée (90 Jours)</h4>
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid #CBD5E1;">
+                            <thead>
+                                <tr style="background-color: #F1F5F9; color: #1A365D;">
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold; width: 90px;">Horizon</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold;">Chantier Structurant</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 11px; width: 130px;">Responsable</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #CBD5E1; font-size: 11px;">KPI Contractuel Target</th>
+                                    <th style="padding: 10px; text-align: center; border: 1px solid #CBD5E1; font-size: 11px; font-weight: bold; width: 100px;">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${roadmapRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Signature Block -->
+                    <table style="width: 100%; margin-top: 50px; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 50%; padding: 0 20px 0 0; text-align: left;">
+                                <p style="font-size: 12px; color: #64748B; margin-bottom: 40px;">Fait à Paris, le ${new Date().toLocaleDateString('fr-FR')}</p>
+                                <p style="font-size: 13px; font-weight: bold; color: #1A365D; margin: 0;">François Miyeli</p>
+                                <p style="font-size: 11px; color: #64748B; margin: 0;">Consultant Associé Carbon Conseil</p>
+                            </td>
+                            <td style="width: 50%; padding: 0 0 0 20px; text-align: right;">
+                                <p style="font-size: 12px; color: #64748B; margin-bottom: 40px;">Visa de validation Elya Activate</p>
+                                <div style="display: inline-block; border: 2px dashed #CBD5E1; padding: 10px 20px; border-radius: 8px;">
+                                    <span style="font-size: 11px; font-weight: bold; color: #94A3B8; text-transform: uppercase;">Standard certifié conforme</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+        }
+
+        // --- OUVRIR LE PANNEAU DU RAPPORT D'AUDIT ---
+        function openReportModal() {
+            const modal = document.getElementById('report-modal');
+            const previewArea = document.getElementById('report-preview-area');
+            
+            // On compile dynamiquement l'état actuel de nos scores et du questionnaire
+            previewArea.innerHTML = generateReportHTML();
+            modal.classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+        }
+
+        // --- EXPORTATION WORD (.DOC) EN BULK HTML-XML ---
+        function exportToWord() {
+            const content = generateReportHTML();
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
+                   "xmlns:w='urn:schemas-microsoft-com:office:word' "+
+                   "xmlns='http://www.w3.org/TR/REC-html40'>"+
+                   "<head><title>Rapport d'Audit Elya Activate T0</title>"+
+                   "<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->"+
+                   "<style>"+
+                   "body {font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #1E293B;}"+
+                   "</style></head><body>";
+            const footer = "</body></html>";
+            const sourceHTML = header + content + footer;
+            
+            // Conversion blob
+            const blob = new Blob(['\ufeff' + sourceHTML], {
+                type: 'application/msword'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const auditeName = document.getElementById('prof-name').value.trim().replace(/\s+/g, '_') || 'Audite';
+            a.href = url;
+            a.download = `Rapport_Audit_Elya_Activate_T0_${auditeName}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // --- EXPORTATION PDF VIA PRINT WINDOW CONFIGURÉ ---
+        function exportToPDF() {
+            const content = generateReportHTML();
+            const auditeName = document.getElementById('prof-name').value.trim() || 'Audité';
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Rapport d'Audit Elya Activate T0 — ${auditeName}</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <style>
+                        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: white !important; }
+                        @media print {
+                            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                            .no-print { display: none !important; }
+                            @page { margin: 1.5cm; }
+                        }
+                    </style>
+                </head>
+                <body class="p-8 bg-slate-50">
+                    <div class="max-w-4xl mx-auto bg-white p-12 shadow-md rounded-xl border border-slate-200">
+                        <!-- Barre d'actions d'impression (Masquée à l'impression) -->
+                        <div class="no-print mb-8 p-4 bg-blue-50 border border-blue-200 rounded-xl flex justify-between items-center">
+                            <div>
+                                <p class="text-xs text-blue-700 font-bold">Options d'impression PDF actives</p>
+                                <p class="text-[11px] text-blue-500">Pour de meilleurs résultats, cochez l'option "Graphiques d'arrière-plan" dans vos paramètres d'impression.</p>
+                            </div>
+                            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2 px-4 rounded-lg shadow-sm transition">
+                                Lancer l'impression / PDF
+                            </button>
+                        </div>
+                        
+                        ${content}
+                    </div>
+                    <script>
+                        // Lancer l'impression automatiquement dès le chargement complet des polices et éléments
+                        window.onload = function() {
+                            setTimeout(() => { window.print(); }, 400);
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // --- RÉINITIALISATION ---
+        function resetToDefaults() {
+            indicators = JSON.parse(JSON.stringify(ALL_QUESTIONS));
+            roadmap = JSON.parse(JSON.stringify(ROADMAP_ACTIONS));
+            
+            document.getElementById('prof-name').value = "François Miyeli";
+            document.getElementById('prof-job').value = "Directeur de la Transformation";
+            document.getElementById('prof-dept').value = "Direction de l'Innovation";
+            document.getElementById('prof-seniority').value = "Plus de 5 ans";
+            document.getElementById('prof-ia-use').value = "Oui, régulièrement";
+            
+            document.getElementById('open-q1').value = "Gain de productivité sur la rédaction de synthèses, accélération de la recherche documentaire et force de proposition pour les remue-méninges (brainstormings).";
+            document.getElementById('open-q2').value = "Saisie sauvage de données propriétaires sur des plateformes externes sans isolation contractuelle (Shadow AI).";
+            document.getElementById('open-q3').value = "Une formation claire, une bibliothèque de cas d'usage validés et des directives explicites de la DSI sur l'utilisation des solutions.";
+
+            buildSimulatorForm();
+            buildRoadmapTable();
+            updateScoresAndUI();
+            updateRoadmapStats();
+            
+            if (radarChartInstance) {
+                setChartType('synth');
+            }
+        }
+    </script>
+</body>
+</html>
